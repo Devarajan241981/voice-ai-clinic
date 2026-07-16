@@ -1,0 +1,142 @@
+x-backend-image: &backend-image
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: dev
+  env_file: .env
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  volumes:
+    - ./backend:/app/backend
+    - static_files:/app/backend/staticfiles
+  networks:
+    - voice_ai_clinic
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # Host-side port only, for local psql/GUI access — decoupled from
+      # POSTGRES_PORT (always 5432 inside the compose network) so a local
+      # port conflict on the host never affects in-container connections.
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - voice_ai_clinic
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - redis_data:/data
+      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    ports:
+      # Same decoupling as postgres above — REDIS_URL always targets 6379
+      # inside the network regardless of this host-side mapping.
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - voice_ai_clinic
+
+  backend:
+    <<: *backend-image
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/readyz/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  worker:
+    <<: *backend-image
+    command:
+      [
+        "celery", "-A", "config", "worker",
+        "-l", "info",
+        "-Q", "pms_sync,call_sessions,voice,celery",
+        "--concurrency=${CELERY_WORKER_CONCURRENCY:-4}",
+      ]
+    environment:
+      RUN_MIGRATIONS_ON_BOOT: "false"
+      RUN_COLLECTSTATIC_ON_BOOT: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout=5 | grep -q OK"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  beat:
+    <<: *backend-image
+    command:
+      [
+        "celery", "-A", "config", "beat",
+        "-l", "info",
+        "--scheduler", "django_celery_beat.schedulers:DatabaseScheduler",
+      ]
+    environment:
+      RUN_MIGRATIONS_ON_BOOT: "false"
+      RUN_COLLECTSTATIC_ON_BOOT: "false"
+    restart: unless-stopped
+
+  flower:
+    <<: *backend-image
+    command: ["celery", "-A", "config", "flower", "--port=5555"]
+    environment:
+      RUN_MIGRATIONS_ON_BOOT: "false"
+      RUN_COLLECTSTATIC_ON_BOOT: "false"
+    ports:
+      - "5555:5555"
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - backend
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_files:/app/backend/staticfiles:ro
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    healthcheck:
+      # 127.0.0.1, not "localhost" — the container's /etc/hosts lists ::1
+      # first, and nginx here only binds IPv4, so "localhost" resolves to
+      # the wrong address and every healthcheck attempt fails.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-healthz/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - voice_ai_clinic
+
+volumes:
+  postgres_data:
+  redis_data:
+  static_files:
+
+networks:
+  voice_ai_clinic:
+    driver: bridge
