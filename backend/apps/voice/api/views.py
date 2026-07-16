@@ -9,7 +9,7 @@ NOTE ON PAYLOAD SHAPES: parsing below is intentionally defensive (it
 accepts a couple of plausible field-name variants for call/tool-call
 identifiers) because Retell's exact JSON contract should be re-verified
 against your dashboard's live function/webhook configuration before this
-goes to production — see docs/RETELL_INTEGRATION.md.
+goes to production — see voice/retell/README.md and voice/webhooks/README.md.
 """
 
 from __future__ import annotations

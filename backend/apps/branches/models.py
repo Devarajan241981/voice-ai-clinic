@@ -18,6 +18,11 @@ class Department(BaseModel):
     name = models.CharField(max_length=120, unique=True, validators=[validate_not_blank])
     slug = models.SlugField(max_length=140, unique=True, blank=True)
     description = models.TextField(blank=True)
+    cliniko_appointment_type_id = models.CharField(
+        max_length=64,
+        blank=True,
+        help_text="Cliniko `appointment_type_id` this department's visits sync as.",
+    )
     is_active = models.BooleanField(default=True)
 
     class Meta:

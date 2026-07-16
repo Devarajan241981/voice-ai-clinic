@@ -14,7 +14,7 @@ class BranchAdmin(admin.ModelAdmin):
 
 @admin.register(Department)
 class DepartmentAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "is_active", "created_at")
+    list_display = ("name", "slug", "cliniko_appointment_type_id", "is_active", "created_at")
     list_filter = ("is_active",)
     search_fields = ("name",)
     readonly_fields = ("id", "slug", "created_at", "updated_at")

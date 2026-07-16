@@ -122,6 +122,9 @@ def process_sync_job(sync_job_id: str) -> None:
 
     model_name = sync_job.content_type.model
     try:
+        if model_name == "appointment":
+            _validate_appointment_syncable(sync_job.local_object)
+
         with get_cliniko_client() as client:
             if model_name == "patient":
                 remote_id, response = _sync_patient(client, sync_job)
@@ -152,6 +155,20 @@ def _sync_patient(client: ClinikoClient, sync_job: PMSSync) -> tuple[str, dict]:
     return str(response["id"]), response
 
 
+def _validate_appointment_syncable(appointment) -> None:
+    """Fail fast — before even opening a Cliniko connection — if the
+    department this appointment's doctor belongs to hasn't been mapped to
+    a Cliniko appointment type yet."""
+    department = appointment.doctor.department
+    if not department.cliniko_appointment_type_id:
+        raise ExternalServiceError(
+            f"Department '{department.name}' has no cliniko_appointment_type_id configured "
+            "— set it in the Django admin before this department's appointments can sync. "
+            "See docs/PMS_SETUP.md.",
+            details={"department_id": str(department.id)},
+        )
+
+
 def _sync_appointment(client: ClinikoClient, sync_job: PMSSync) -> tuple[str, dict]:
     appointment = sync_job.local_object
     branch = appointment.branch
@@ -161,7 +178,7 @@ def _sync_appointment(client: ClinikoClient, sync_job: PMSSync) -> tuple[str, di
         appointment,
         business_id=business_id,
         practitioner_id=doctor.cliniko_practitioner_id,
-        appointment_type_id="",  # resolved by ops config per-department; see docs/PMS_SETUP.md
+        appointment_type_id=doctor.department.cliniko_appointment_type_id,
     )
     if appointment.cliniko_appointment_id:
         response = client.update_appointment(appointment.cliniko_appointment_id, payload)
