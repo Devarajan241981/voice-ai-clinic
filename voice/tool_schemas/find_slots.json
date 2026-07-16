@@ -1,0 +1,34 @@
+{
+  "name": "find_slots",
+  "description": "Finds bookable appointment slots. Provide either doctor_id (when the patient asked for a specific doctor) or department_slug (to search every doctor in a department who is accepting new patients — use this for 'earliest available' requests). Pass the patient's own words for time_phrase (e.g. 'tomorrow afternoon', 'next Monday', 'around 4') — do not pre-parse it yourself, the backend understands natural language time expressions in English, Hindi, and mixed phrasing.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/find_slots/",
+  "speak_during_execution": true,
+  "speak_after_execution": false,
+  "timeout_ms": 6000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "time_phrase": {
+        "type": "string",
+        "description": "The patient's own phrasing of when they want to be seen, e.g. 'day after tomorrow morning', 'any weekday next week', 'around lunch'."
+      },
+      "doctor_id": {
+        "type": "string",
+        "description": "UUID of a specific doctor, from a prior search_doctor call. Omit if searching by department instead."
+      },
+      "department_slug": {
+        "type": "string",
+        "description": "Department slug (e.g. 'cardiology') to search across all doctors in that department. Omit if doctor_id is given."
+      },
+      "branch_slug": {
+        "type": "string",
+        "description": "Branch slug to restrict the search to one branch. If omitted, the branch the call came in on is used."
+      },
+      "max_results": {
+        "type": "integer",
+        "description": "Maximum number of candidate slots to return. Defaults to 5 — do not read out more than 3 unless asked."
+      }
+    },
+    "required": ["time_phrase"]
+  }
+}

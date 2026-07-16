@@ -1,0 +1,23 @@
+{
+  "name": "sync_to_pms",
+  "description": "Explicitly (re-)queues a patient or appointment record to sync with the clinic's practice management system (Cliniko). Booking, cancelling, and rescheduling already do this automatically — only call this directly if resume_call restored a booking you're not sure synced before a drop.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/sync_to_pms/",
+  "speak_during_execution": false,
+  "speak_after_execution": false,
+  "timeout_ms": 3000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "entity_type": {
+        "type": "string",
+        "enum": ["patient", "appointment"],
+        "description": "Which kind of record to sync."
+      },
+      "object_id": {
+        "type": "string",
+        "description": "UUID of the patient or appointment to sync."
+      }
+    },
+    "required": ["entity_type", "object_id"]
+  }
+}

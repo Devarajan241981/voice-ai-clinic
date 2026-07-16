@@ -1,0 +1,105 @@
+{
+  "_comment": "Retell Custom LLM (Response Engine) configuration. `{{GENERAL_PROMPT}}` and `{{STATE_PROMPT:<name>}}` placeholders are substituted by voice/retell/provision_agent.py from the markdown policy files in voice/prompt/ at deploy time — prompts are maintained as readable markdown, not inline JSON strings. Re-verify field names against the live Retell API reference before pointing this at a production LLM resource; this was written from documented v2 conventions, not a live-tested call.",
+  "model": "gpt-4o",
+  "model_temperature": 0.3,
+  "model_high_priority": true,
+  "tool_call_strict_mode": true,
+  "begin_message": "Thank you for calling Apollo Hospitals. This is your AI assistant — how can I help you today?",
+  "general_prompt": "{{GENERAL_PROMPT}}",
+  "general_tools": [
+    { "type": "custom", "schema_file": "resume_call.json" },
+    { "type": "custom", "schema_file": "search_patient.json" },
+    { "type": "custom", "schema_file": "create_patient.json" },
+    { "type": "custom", "schema_file": "search_branch.json" },
+    { "type": "custom", "schema_file": "search_doctor.json" },
+    { "type": "custom", "schema_file": "get_previous_visit.json" },
+    { "type": "custom", "schema_file": "find_slots.json" },
+    { "type": "custom", "schema_file": "book_appointment.json" },
+    { "type": "custom", "schema_file": "reschedule_appointment.json" },
+    { "type": "custom", "schema_file": "cancel_appointment.json" },
+    { "type": "custom", "schema_file": "log_callback.json" },
+    { "type": "custom", "schema_file": "sync_to_pms.json" },
+    {
+      "type": "end_call",
+      "name": "end_call",
+      "description": "Ends the call politely once the patient's request is fully resolved and they have nothing further to ask."
+    },
+    {
+      "type": "transfer_call",
+      "name": "transfer_to_front_desk",
+      "description": "Transfers the call to a live front-desk staff member for situations the Human Escalation Policy marks as needing an immediate human (e.g. a medical emergency description, a visibly distressed caller, or explicit repeated requests for a human after the AI has tried to help).",
+      "transfer_destination": { "type": "predefined", "number": "{{BRANCH_FRONT_DESK_TRANSFER_NUMBER}}" }
+    }
+  ],
+  "starting_state": "greeting_and_identity",
+  "states": [
+    {
+      "name": "greeting_and_identity",
+      "state_prompt": "{{STATE_PROMPT:greeting_and_identity}}",
+      "tools": ["resume_call", "search_patient", "create_patient"],
+      "edges": [
+        { "description": "Identity is resolved (or caller declines to identify) and the caller has stated what they need", "destination_state_name": "intent_routing" }
+      ]
+    },
+    {
+      "name": "intent_routing",
+      "state_prompt": "{{STATE_PROMPT:intent_routing}}",
+      "tools": ["search_branch", "search_doctor", "get_previous_visit"],
+      "edges": [
+        { "description": "Caller wants to book a new appointment", "destination_state_name": "booking_flow" },
+        { "description": "Caller wants to reschedule an existing appointment", "destination_state_name": "reschedule_flow" },
+        { "description": "Caller wants to cancel an existing appointment", "destination_state_name": "cancellation_flow" },
+        { "description": "Caller only wants information (branch, doctor, hours, previous visit) and no booking action", "destination_state_name": "information_flow" },
+        { "description": "Caller wants a human, or the request cannot be resolved by the AI", "destination_state_name": "callback_flow" }
+      ]
+    },
+    {
+      "name": "booking_flow",
+      "state_prompt": "{{STATE_PROMPT:booking_flow}}",
+      "tools": ["search_doctor", "search_branch", "find_slots", "book_appointment"],
+      "edges": [
+        { "description": "Appointment successfully booked and confirmed, or caller abandons the booking", "destination_state_name": "closing" },
+        { "description": "No suitable slot exists and caller wants a callback instead", "destination_state_name": "callback_flow" }
+      ]
+    },
+    {
+      "name": "reschedule_flow",
+      "state_prompt": "{{STATE_PROMPT:reschedule_flow}}",
+      "tools": ["find_slots", "reschedule_appointment"],
+      "edges": [
+        { "description": "Appointment successfully rescheduled, or caller abandons", "destination_state_name": "closing" }
+      ]
+    },
+    {
+      "name": "cancellation_flow",
+      "state_prompt": "{{STATE_PROMPT:cancellation_flow}}",
+      "tools": ["cancel_appointment"],
+      "edges": [
+        { "description": "Appointment successfully cancelled, or caller abandons", "destination_state_name": "closing" }
+      ]
+    },
+    {
+      "name": "information_flow",
+      "state_prompt": "{{STATE_PROMPT:information_flow}}",
+      "tools": ["search_branch", "search_doctor", "get_previous_visit", "find_slots"],
+      "edges": [
+        { "description": "Caller's question is answered and they have no further action", "destination_state_name": "closing" },
+        { "description": "Caller decides they do want to book/reschedule/cancel after all", "destination_state_name": "intent_routing" }
+      ]
+    },
+    {
+      "name": "callback_flow",
+      "state_prompt": "{{STATE_PROMPT:callback_flow}}",
+      "tools": ["log_callback"],
+      "edges": [
+        { "description": "Callback logged and caller has confirmed it", "destination_state_name": "closing" }
+      ]
+    },
+    {
+      "name": "closing",
+      "state_prompt": "{{STATE_PROMPT:closing}}",
+      "tools": ["sync_to_pms"],
+      "edges": []
+    }
+  ]
+}

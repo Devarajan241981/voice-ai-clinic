@@ -1,0 +1,51 @@
+{
+  "_comment": "Retell Agent (voice configuration) for the Hindi/English/code-switched line. Shares the same LLM/tools as the English agent — only voice, language, and speech-recognition settings differ. The LLM's Language Policy handles code-switching; this config just needs an ASR/TTS stack that doesn't choke on it.",
+  "agent_name": "Apollo Hospitals Receptionist - Hindi & English",
+  "response_engine": { "type": "retell-llm", "llm_id": "{{RETELL_LLM_ID}}" },
+  "voice_id": "11labs-Aria",
+  "voice_model": "eleven_turbo_v2_5",
+  "voice_temperature": 0.9,
+  "voice_speed": 0.95,
+  "language": "multi",
+
+  "_comment_language": "language='multi' enables Retell's multilingual ASR/TTS auto-detection so the same call can move between Hindi and English mid-sentence without a language-switch tool call — matches the Code-Switching Policy's requirement that switching feel instantaneous and natural.",
+
+  "responsiveness": 1.0,
+  "interruption_sensitivity": 0.9,
+  "enable_backchannel": true,
+  "backchannel_frequency": 0.8,
+  "backchannel_words": ["haan", "ji", "okay", "theek hai"],
+  "normalize_for_speech": true,
+  "reminder_trigger_ms": 12000,
+  "reminder_max_count": 2,
+
+  "ambient_sound": "office",
+  "ambient_sound_volume": 0.2,
+
+  "boosted_keywords": [
+    "Apollo Hospitals",
+    "Jubilee Hills",
+    "HITEC City",
+    "Cardiology",
+    "Orthopaedics",
+    "Dermatology",
+    "appointment",
+    "reschedule",
+    "cancel",
+    "doctor"
+  ],
+
+  "end_call_after_silence_ms": 30000,
+  "max_call_duration_ms": 900000,
+
+  "voicemail_option": {
+    "action": { "type": "static_text", "text": "Namaste, this is Apollo Hospitals' AI assistant. Please call us back, ya hum aapko jald hi wapas call karenge." }
+  },
+
+  "webhook_url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/call-events/",
+
+  "post_call_analysis_data": [
+    { "type": "string", "name": "outcome", "description": "One of: booked, rescheduled, cancelled, info_provided, callback_requested, escalated, abandoned, no_action.", "examples": ["booked", "callback_requested"] },
+    { "type": "string", "name": "detected_language", "description": "Primary language used by the caller during the call: en, hi, or mixed." }
+  ]
+}

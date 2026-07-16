@@ -1,0 +1,18 @@
+{
+  "name": "search_branch",
+  "description": "Looks up clinic branch details — address, phone number, opening hours, whether it's open on weekends. Call with no query to list every branch, or with a name/city fragment to narrow it down.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/search_branch/",
+  "speak_during_execution": false,
+  "speak_after_execution": false,
+  "timeout_ms": 4000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Free-text branch name or city fragment, e.g. 'jubilee hills' or 'hitec city'. Leave empty to list all branches."
+      }
+    },
+    "required": []
+  }
+}

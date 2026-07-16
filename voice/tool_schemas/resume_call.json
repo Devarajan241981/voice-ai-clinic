@@ -1,0 +1,18 @@
+{
+  "name": "resume_call",
+  "description": "Checks whether this caller has a recently dropped call that never finished, and if so, restores that conversation's context onto this call so the patient does not have to repeat themselves. Call this once, immediately after greeting the caller and before asking what they need, per the Dropped Call Policy.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/resume_call/",
+  "speak_during_execution": false,
+  "speak_after_execution": false,
+  "timeout_ms": 4000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "phone_number": {
+        "type": "string",
+        "description": "Caller's phone number in E.164 format. Omit to use the current call's number."
+      }
+    },
+    "required": []
+  }
+}

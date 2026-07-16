@@ -1,0 +1,42 @@
+{
+  "name": "book_appointment",
+  "description": "Books a confirmed appointment for a specific patient, doctor, branch, and time. Always read the date, time, doctor's name, and branch back to the patient and get explicit confirmation ('yes, book it') before calling this tool — this action is final and occupies the doctor's calendar.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/book_appointment/",
+  "speak_during_execution": true,
+  "speak_after_execution": true,
+  "timeout_ms": 8000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "patient_id": {
+        "type": "string",
+        "description": "UUID of the patient, from search_patient or create_patient."
+      },
+      "doctor_id": {
+        "type": "string",
+        "description": "UUID of the doctor, from find_slots or search_doctor."
+      },
+      "branch_id": {
+        "type": "string",
+        "description": "UUID of the branch the appointment is at, from find_slots or search_branch."
+      },
+      "start_time": {
+        "type": "string",
+        "description": "ISO 8601 timezone-aware datetime for the appointment start, exactly as returned by find_slots."
+      },
+      "end_time": {
+        "type": "string",
+        "description": "ISO 8601 timezone-aware datetime for the appointment end. Omit to use the doctor's default consultation length."
+      },
+      "reason_for_visit": {
+        "type": "string",
+        "description": "Brief reason for the visit, in the patient's own words."
+      },
+      "is_follow_up": {
+        "type": "boolean",
+        "description": "True if this is a follow-up to a previous visit with this doctor."
+      }
+    },
+    "required": ["patient_id", "doctor_id", "branch_id", "start_time"]
+  }
+}

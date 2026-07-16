@@ -1,0 +1,44 @@
+{
+  "name": "create_patient",
+  "description": "Registers a new patient record. Only call this after search_patient returned not_found and you have collected the patient's first name, last name, and phone number (and ideally date of birth). Safe to call more than once with identical details — it will not create a duplicate record.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/create_patient/",
+  "speak_during_execution": true,
+  "speak_after_execution": false,
+  "timeout_ms": 5000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "phone_number": {
+        "type": "string",
+        "description": "Patient's phone number in E.164 format."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "Patient's first name."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Patient's last name, if given."
+      },
+      "date_of_birth": {
+        "type": "string",
+        "description": "Date of birth in YYYY-MM-DD format, if given."
+      },
+      "gender": {
+        "type": "string",
+        "enum": ["M", "F", "O", "U"],
+        "description": "M=Male, F=Female, O=Other, U=Prefer not to say. Only set if the patient volunteers it."
+      },
+      "preferred_language": {
+        "type": "string",
+        "enum": ["en", "hi", "te"],
+        "description": "Language the patient is most comfortable being contacted in."
+      },
+      "email": {
+        "type": "string",
+        "description": "Patient's email address, if given."
+      }
+    },
+    "required": ["phone_number", "first_name"]
+  }
+}

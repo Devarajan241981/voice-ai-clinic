@@ -1,0 +1,35 @@
+{
+  "name": "search_doctor",
+  "description": "Looks up doctors by name, department/specialty, branch, or language spoken. Use this both for 'who treats X condition' style questions and for 'does Dr. Y speak Hindi' style questions, per the Doctor Search Policy.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/search_doctor/",
+  "speak_during_execution": false,
+  "speak_after_execution": false,
+  "timeout_ms": 4000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Doctor's name or partial name, if the patient asked for someone specific."
+      },
+      "department_slug": {
+        "type": "string",
+        "description": "Department/specialty slug, e.g. 'cardiology', 'dermatology'."
+      },
+      "branch_slug": {
+        "type": "string",
+        "description": "Restrict results to doctors who practice at this branch."
+      },
+      "language": {
+        "type": "string",
+        "enum": ["en", "hi", "te"],
+        "description": "Restrict results to doctors who speak this language."
+      },
+      "accepting_new_patients_only": {
+        "type": "boolean",
+        "description": "Set true to only show doctors currently accepting new patients."
+      }
+    },
+    "required": []
+  }
+}

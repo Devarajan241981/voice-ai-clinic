@@ -1,0 +1,15 @@
+{
+  "event": "call_analyzed",
+  "call": {
+    "call_id": "call_3f9a2b1c8e4d",
+    "call_analysis": {
+      "call_summary": "Returning patient booked a cardiology follow-up at Jubilee Hills for Thursday morning with Dr. Ramesh Rao.",
+      "user_sentiment": "Positive",
+      "call_successful": true,
+      "custom_analysis_data": {
+        "outcome": "booked",
+        "detected_language": "mixed"
+      }
+    }
+  }
+}

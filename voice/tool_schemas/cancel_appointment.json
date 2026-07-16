@@ -1,0 +1,27 @@
+{
+  "name": "cancel_appointment",
+  "description": "Cancels an existing appointment. Confirm with the patient which appointment they mean (doctor and date/time) before calling this — cancellation is final and the slot is released immediately.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/cancel_appointment/",
+  "speak_during_execution": true,
+  "speak_after_execution": true,
+  "timeout_ms": 6000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "appointment_id": {
+        "type": "string",
+        "description": "UUID of the appointment to cancel."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Brief reason the patient gave for cancelling, if any."
+      },
+      "cancelled_by": {
+        "type": "string",
+        "enum": ["patient", "staff", "system"],
+        "description": "Always 'patient' when cancelling on behalf of the caller."
+      }
+    },
+    "required": ["appointment_id"]
+  }
+}

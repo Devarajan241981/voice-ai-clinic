@@ -1,0 +1,11 @@
+{
+  "event": "call_started",
+  "call": {
+    "call_id": "call_3f9a2b1c8e4d",
+    "agent_id": "agent_multilingual_xxx",
+    "from_number": "+919812345678",
+    "to_number": "+914000000001",
+    "direction": "inbound",
+    "start_timestamp": 1731580800000
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "Retell Agent (voice configuration) for the English-primary line. `{{...}}` placeholders are substituted by provision_agent.py from environment variables at deploy time.",
+  "agent_name": "Apollo Hospitals Receptionist - English",
+  "response_engine": { "type": "retell-llm", "llm_id": "{{RETELL_LLM_ID}}" },
+  "voice_id": "11labs-Adrian",
+  "voice_model": "eleven_turbo_v2_5",
+  "voice_temperature": 0.9,
+  "voice_speed": 1.0,
+  "language": "en-IN",
+
+  "_comment_latency": "Latency optimization: model_high_priority (llm_config) + turbo TTS model + low reminder/silence thresholds keep round-trip turn latency in the ~800-1200ms range typical for a production Retell deployment.",
+  "responsiveness": 1.0,
+  "interruption_sensitivity": 0.9,
+  "enable_backchannel": true,
+  "backchannel_frequency": 0.8,
+  "normalize_for_speech": true,
+  "reminder_trigger_ms": 12000,
+  "reminder_max_count": 2,
+
+  "ambient_sound": "office",
+  "ambient_sound_volume": 0.2,
+
+  "boosted_keywords": [
+    "Apollo Hospitals",
+    "Jubilee Hills",
+    "HITEC City",
+    "Cardiology",
+    "Orthopaedics",
+    "Dermatology",
+    "reschedule",
+    "cancel"
+  ],
+
+  "_comment_interrupt": "Interrupt handling: interruption_sensitivity=0.9 lets the patient talk over the agent naturally (e.g. to correct a misheard date); the agent is instructed in the Interruption Handling Policy to yield immediately, drop what it was saying, and re-confirm the corrected detail rather than resuming the old sentence.",
+
+  "end_call_after_silence_ms": 30000,
+  "max_call_duration_ms": 900000,
+
+  "voicemail_option": {
+    "action": { "type": "static_text", "text": "Hi, this is Apollo Hospitals' AI assistant. We tried to reach you — please call us back at your convenience, or we'll try again shortly." }
+  },
+
+  "webhook_url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/call-events/",
+
+  "post_call_analysis_data": [
+    { "type": "string", "name": "outcome", "description": "One of: booked, rescheduled, cancelled, info_provided, callback_requested, escalated, abandoned, no_action.", "examples": ["booked", "callback_requested"] },
+    { "type": "string", "name": "detected_language", "description": "Primary language used by the caller during the call: en, hi, or mixed." }
+  ]
+}

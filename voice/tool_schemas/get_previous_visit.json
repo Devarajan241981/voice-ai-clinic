@@ -1,0 +1,18 @@
+{
+  "name": "get_previous_visit",
+  "description": "Retrieves a returning patient's most recent completed visit (doctor, department, branch, date, reason). Use this to offer a relevant follow-up booking or to greet a returning patient with context, per the Returning Patient Policy.",
+  "url": "{{RETELL_TOOL_WEBHOOK_BASE_URL}}/tools/get_previous_visit/",
+  "speak_during_execution": false,
+  "speak_after_execution": false,
+  "timeout_ms": 4000,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "patient_id": {
+        "type": "string",
+        "description": "UUID of the patient, from search_patient."
+      }
+    },
+    "required": ["patient_id"]
+  }
+}

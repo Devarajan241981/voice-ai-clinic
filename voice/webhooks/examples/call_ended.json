@@ -1,0 +1,18 @@
+{
+  "event": "call_ended",
+  "call": {
+    "call_id": "call_3f9a2b1c8e4d",
+    "agent_id": "agent_multilingual_xxx",
+    "from_number": "+919812345678",
+    "to_number": "+914000000001",
+    "start_timestamp": 1731580800000,
+    "end_timestamp": 1731581034000,
+    "disconnection_reason": "user_hangup",
+    "recording_url": "https://dxc-retell-recordings.s3.amazonaws.com/call_3f9a2b1c8e4d.wav",
+    "transcript_object": [
+      { "role": "agent", "content": "Thank you for calling Apollo Hospitals. How can I help you today?", "words": [] },
+      { "role": "user", "content": "Hi, I'd like to book an appointment with a cardiologist.", "words": [] },
+      { "role": "agent", "content": "Sure — could I get your phone number to check if you're already registered with us?", "words": [] }
+    ]
+  }
+}
