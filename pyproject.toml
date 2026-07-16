@@ -1,0 +1,55 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*", "backend/staticfiles"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",      # pycodestyle / pyflakes
+    "I",                # isort
+    "B",                # bugbear
+    "C4",               # comprehensions
+    "UP",               # pyupgrade
+    "DJ",               # django-specific
+    "S",                # bandit security rules
+    "RUF",              # ruff-specific
+]
+ignore = [
+    "S101",  # assert used (needed for tests)
+    "B008",  # function call in default arg (used for Django Depends-like patterns)
+    "RUF012",  # Django Meta/admin/serializer/factory class attributes are declarative, not shared mutable state
+    "DJ012",  # OptimisticLockMixin needs __init__/from_db defined before save() for correctness
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**" = ["S101", "S105", "S106"]
+"backend/apps/*/tests/**" = ["S101", "S105", "S106"]
+"eval/**" = ["S101", "S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "apps", "tests"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+extend-exclude = "/migrations/"
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+ignore_missing_imports = true
+exclude = ["migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["backend"]
+python_files = ["test_*.py", "*_test.py"]
+testpaths = ["backend/apps", "backend/tests", "eval"]
+addopts = "-ra --strict-markers --cov=apps --cov-report=term-missing --cov-report=html"
+markers = [
+    "integration: tests that hit external services (Retell, Cliniko) via recorded fixtures",
+    "eval: conversation simulation / evaluation harness tests",
+]

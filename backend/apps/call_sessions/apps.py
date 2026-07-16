@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class CallSessionsConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.call_sessions"
+    label = "call_sessions"
+    verbose_name = "Call Sessions"

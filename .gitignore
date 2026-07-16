@@ -1,0 +1,43 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# Django
+backend/staticfiles/
+backend/mediafiles/
+*.sqlite3
+db.sqlite3
+
+# Docker
+*.pid
+
+# Eval harness output
+eval/reports/*.csv
+eval/reports/*.png
+eval/reports/*.md
+!eval/reports/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+logs/
