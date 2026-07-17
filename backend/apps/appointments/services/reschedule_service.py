@@ -20,6 +20,7 @@ from __future__ import annotations
 import datetime as dt
 
 import structlog
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -54,6 +55,12 @@ def reschedule_appointment(
         )
     if new_start_time <= timezone.now():
         raise ValidationFailed("Cannot reschedule to a time in the past.")
+
+    # Based on notice given on the *original* appointment being moved, not
+    # the new time — a fee (if any) is about disrupting the doctor's
+    # existing schedule at short notice, not about the new slot chosen.
+    hours_notice = (appointment.start_time - timezone.now()).total_seconds() / 3600
+    fee_applies = hours_notice < settings.CLINIC_RESCHEDULE_NOTICE_HOURS
 
     with transaction.atomic():
         new_appointment = book_appointment(
@@ -96,6 +103,7 @@ def reschedule_appointment(
                     "to": new_start_time.isoformat(),
                 },
                 "rescheduled_to": str(new_appointment.id),
+                "is_late_reschedule": fee_applies,
             },
             performed_by_type=performed_by_type,
             performed_by_identifier=performed_by_identifier,
@@ -107,5 +115,12 @@ def reschedule_appointment(
         "appointment_rescheduled",
         old_appointment_id=str(appointment.id),
         new_appointment_id=str(new_appointment.id),
+        is_late_reschedule=fee_applies,
     )
+
+    # Transient (not persisted) — lets the voice tool layer know whether to
+    # mention a fee, without a fee ever being invented when it doesn't apply.
+    new_appointment.fee_applies = fee_applies
+    new_appointment.fee_amount = settings.CLINIC_LATE_CHANGE_FEE_AMOUNT if fee_applies else None
+    new_appointment.notice_hours = round(hours_notice, 2)
     return new_appointment

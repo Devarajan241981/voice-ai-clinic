@@ -66,4 +66,10 @@ def appointment_summary(appointment: Appointment) -> dict:
         "end_time": appointment.end_time.isoformat(),
         "status": appointment.status,
         "reason_for_visit": appointment.reason_for_visit,
+        # Only set (non-default) on cancel/reschedule, by
+        # cancellation_service / reschedule_service — a fresh booking never
+        # has a fee to mention. Mention `fee_amount` to the caller only when
+        # `fee_applies` is true; never state a fee otherwise.
+        "fee_applies": getattr(appointment, "fee_applies", False),
+        "fee_amount": getattr(appointment, "fee_amount", None),
     }

@@ -233,6 +233,9 @@ class Command(BaseCommand):
                     "years_of_experience": years_exp,
                     "languages_spoken": languages,
                     "consultation_duration_minutes": 15,
+                    # Orthopaedics needs room/equipment turnover time between
+                    # patients; other departments book back-to-back.
+                    "buffer_minutes": 10 if department_name == "Orthopaedics" else 0,
                 },
             )
             self._log(created, "Doctor", doctor.full_name)

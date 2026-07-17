@@ -121,14 +121,17 @@ def find_available_slots(
     window_start = window_start.astimezone(tzinfo)
     window_end = window_end.astimezone(tzinfo)
     duration = dt.timedelta(minutes=slot_duration_minutes or doctor.consultation_duration_minutes)
+    buffer = dt.timedelta(minutes=doctor.buffer_minutes)
 
     now = dj_timezone.now().astimezone(tzinfo)
     earliest_bookable = now + dt.timedelta(minutes=settings.CLINIC_MIN_BOOKING_NOTICE_MINUTES)
 
+    # Widen the fetch by `buffer` so an appointment just outside the search
+    # window, but close enough to violate the required gap, is still caught.
     booked = list(
-        active_appointments_for_doctor_between(doctor.id, window_start, window_end).values_list(
-            "start_time", "end_time"
-        )
+        active_appointments_for_doctor_between(
+            doctor.id, window_start - buffer, window_end + buffer
+        ).values_list("start_time", "end_time")
     )
 
     slots: list[Slot] = []
@@ -146,7 +149,7 @@ def find_available_slots(
                     cursor += duration
                     continue
                 overlaps_existing = any(
-                    cursor < booked_end and booked_start < candidate_end
+                    cursor < booked_end + buffer and booked_start - buffer < candidate_end
                     for booked_start, booked_end in booked
                 )
                 if not overlaps_existing:

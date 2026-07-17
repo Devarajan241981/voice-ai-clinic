@@ -385,3 +385,8 @@ CLINIC_APPOINTMENT_SLOT_MINUTES = env.int("CLINIC_APPOINTMENT_SLOT_MINUTES", def
 CLINIC_BOOKING_LOOKAHEAD_DAYS = env.int("CLINIC_BOOKING_LOOKAHEAD_DAYS", default=45)
 CLINIC_MIN_BOOKING_NOTICE_MINUTES = env.int("CLINIC_MIN_BOOKING_NOTICE_MINUTES", default=60)
 CLINIC_CANCELLATION_NOTICE_HOURS = env.int("CLINIC_CANCELLATION_NOTICE_HOURS", default=2)
+CLINIC_RESCHEDULE_NOTICE_HOURS = env.int("CLINIC_RESCHEDULE_NOTICE_HOURS", default=4)
+# INR — the clinic's actual currency (Apollo Hospitals, Hyderabad). Only
+# relevant when a cancellation/reschedule falls inside the notice window
+# above; see apps.appointments.services.{cancellation,reschedule}_service.
+CLINIC_LATE_CHANGE_FEE_AMOUNT = env.float("CLINIC_LATE_CHANGE_FEE_AMOUNT", default=200.0)

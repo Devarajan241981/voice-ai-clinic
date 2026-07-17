@@ -112,6 +112,53 @@ def test_book_appointment_is_idempotent(booking_context):
     assert first.id == replay.id
 
 
+def test_book_appointment_rejects_slot_within_doctor_buffer(booking_context):
+    booking_context["doctor"].buffer_minutes = 10
+    booking_context["doctor"].save(update_fields=["buffer_minutes"])
+    start, end = _future_window()
+    book_appointment(
+        patient=booking_context["patient"],
+        doctor=booking_context["doctor"],
+        branch=booking_context["branch"],
+        start_time=start,
+        end_time=end,
+    )
+
+    # Starts right when the first appointment ends — no overlap, but inside
+    # the doctor's required 10-minute buffer.
+    with pytest.raises(SlotUnavailableError):
+        book_appointment(
+            patient=PatientFactory(),
+            doctor=booking_context["doctor"],
+            branch=booking_context["branch"],
+            start_time=end,
+            end_time=end + dt.timedelta(minutes=15),
+        )
+
+
+def test_book_appointment_allows_slot_outside_doctor_buffer(booking_context):
+    booking_context["doctor"].buffer_minutes = 10
+    booking_context["doctor"].save(update_fields=["buffer_minutes"])
+    start, end = _future_window()
+    book_appointment(
+        patient=booking_context["patient"],
+        doctor=booking_context["doctor"],
+        branch=booking_context["branch"],
+        start_time=start,
+        end_time=end,
+    )
+
+    later_start = end + dt.timedelta(minutes=10)
+    second = book_appointment(
+        patient=PatientFactory(),
+        doctor=booking_context["doctor"],
+        branch=booking_context["branch"],
+        start_time=later_start,
+        end_time=later_start + dt.timedelta(minutes=15),
+    )
+    assert second.status == AppointmentStatus.CONFIRMED
+
+
 def test_book_appointment_different_doctors_can_share_same_time(booking_context):
     start, end = _future_window()
     book_appointment(

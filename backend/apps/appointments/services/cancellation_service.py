@@ -72,4 +72,12 @@ def cancel_appointment(
         appointment_id=str(appointment.id),
         is_late_cancellation=is_late_cancellation,
     )
+
+    # Transient (not persisted) — lets the voice tool layer know whether to
+    # mention a fee, without a fee ever being invented when it doesn't apply.
+    appointment.fee_applies = is_late_cancellation
+    appointment.fee_amount = (
+        settings.CLINIC_LATE_CHANGE_FEE_AMOUNT if is_late_cancellation else None
+    )
+    appointment.notice_hours = round(hours_notice, 2)
     return appointment

@@ -78,9 +78,17 @@ def book_appointment(
             # for this same doctor cannot proceed past this point until we
             # commit or roll back — this is what actually prevents the race,
             # not just the constraints below.
-            Doctor.objects.select_for_update().get(pk=doctor.pk)
+            locked_doctor = Doctor.objects.select_for_update().get(pk=doctor.pk)
 
-            conflicts = active_appointments_for_doctor_between(doctor.pk, start_time, end_time)
+            # Buffer-aware: a slot that merely doesn't *overlap* another
+            # appointment can still violate this doctor's required gap
+            # (locked_doctor.buffer_minutes) — widen the conflict check by
+            # that buffer on both sides, same rule slot_finder used to
+            # surface this slot as a candidate in the first place.
+            buffer = dt.timedelta(minutes=locked_doctor.buffer_minutes)
+            conflicts = active_appointments_for_doctor_between(
+                doctor.pk, start_time - buffer, end_time + buffer
+            )
             if conflicts.exists():
                 raise SlotUnavailableError(
                     "That slot was just taken. Please choose another time.",

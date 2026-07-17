@@ -54,6 +54,16 @@ class Doctor(BaseModel):
         default=15,
         help_text="Default slot length for this doctor; overridable per DoctorAvailability row.",
     )
+    buffer_minutes = models.PositiveSmallIntegerField(
+        default=0,
+        help_text=(
+            "Minimum gap required immediately before and after any of this "
+            "doctor's appointments (e.g. for notes, room turnover). 0 means "
+            "back-to-back booking is fine. Enforced both when searching for "
+            "slots and at booking write time — see slot_finder.py and "
+            "booking_service.py."
+        ),
+    )
     consultation_fee = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
 
     cliniko_practitioner_id = models.CharField(
